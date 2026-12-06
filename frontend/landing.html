@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>SafeNet AI · Stop phishing before it loads</title>
+<meta name="description" content="SafeNet AI checks every website you open for phishing with machine learning, and blocks high-risk pages before you type anything. Free Chrome extension and dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,800;0,900;1,900&family=Oswald:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212;--panel:#1c1b1a;--panel2:#232120;--line:#2c2a28;
+  --cream:#f6efd9;--ink:#141310;--text:#ece6d6;--muted:#a19b8c;
+  --accent:#15803d;--accent-dk:#0d5228;--accent-lt:#3fd88a;--pink:#f58db0;--green:#22b363;--red:#e5384f;--blue:#2fb4e9;--purple:#7a5ec9;--orange:#f4772e;
+  --head:"Archivo",Impact,"Arial Black",sans-serif;
+  --cond:"Oswald","Arial Narrow",sans-serif;
+  --body:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;color:var(--text);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-color:var(--bg);
+  background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+  background-size:128px 128px,128px 128px,32px 32px,32px 32px}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+svg{display:block}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--accent-lt);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{font-family:var(--head);font-weight:900;text-transform:uppercase;letter-spacing:.005em;margin:0;line-height:1.02}
+p{margin:0 0 14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;border-radius:999px;font:700 14px var(--body);letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.btn-amber{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-dk)}
+.btn-amber:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--accent-dk)}
+.btn-amber:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dk)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 4px 0 #0f6b39}
+.btn-green:active{transform:translateY(3px);box-shadow:0 1px 0 #0f6b39}
+.btn-line{background:transparent;border-color:var(--cream);color:var(--cream)}
+.btn-line:hover{background:#ffffff10}
+.btn-sm{height:36px;padding:0 16px;font-size:12px}
+
+/* announcement + top bar */
+.announce{background:var(--accent);color:#fff;text-align:center;font-size:15px;font-weight:500;padding:9px 16px}
+.announce a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.top{position:sticky;top:0;z-index:40;background:#121212e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
+.top .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:900 italic 21px var(--head);text-transform:uppercase;color:var(--cream);letter-spacing:-.01em}
+.logo small{font:700 14px var(--body);color:var(--pink);text-transform:none;font-style:normal;margin-left:-6px}
+.logo .mark{width:32px;height:32px}
+.top nav{display:flex;gap:24px;margin-left:auto;font-size:15px;color:#cfc8b6}
+.top nav a:hover{color:#fff}
+@media(max-width:820px){.top nav{display:none}.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding:90px 0 70px;overflow-x:clip}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:60px;align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,66px);color:var(--cream)}
+.hero h1 span{color:var(--accent-lt)}
+.hero p{font-size:19px;color:#d9d2c0;max-width:500px;margin:22px 0 30px}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero .link{font-weight:600;color:var(--cream);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent-lt);padding:8px 4px}
+.deck{position:relative;width:min(340px,80vw);aspect-ratio:3/3.6;margin:0 auto}
+.deck .card{position:absolute;inset:0;border-radius:18px;border:4px solid var(--cream);box-shadow:0 20px 50px #00000080}
+.deck .c3{background:var(--red);transform:translate(34px,14px) rotate(9deg)}
+.deck .c2{background:var(--accent);transform:translate(18px,7px) rotate(4.5deg)}
+.deck .c1{background:var(--purple);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.deck .c1 .kraken{width:58%}
+.sticker{font:900 italic clamp(22px,3vw,30px)/1 var(--head);text-transform:uppercase;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:10px;padding:8px 14px;transform:rotate(-6deg);box-shadow:4px 4px 0 var(--ink);margin-top:-10px}
+.sticker em{color:var(--red);font-style:italic}
+.deck .tag{position:absolute;left:16px;top:16px;font:700 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--cream);background:#00000040;border-radius:6px;padding:3px 8px}
+
+/* signal strip */
+.strip{padding:30px 0 70px;text-align:center}
+.strip .items{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 34px;font:700 clamp(15px,1.7vw,19px) var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#8d8778}
+.strip small{display:block;margin-top:18px;font-size:13px;color:#7b7566}
+
+/* verdict cards */
+.verdicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:780px;margin:0 auto}
+.vcard{border:4px solid var(--cream);border-radius:14px;overflow:hidden;background:var(--cream);box-shadow:0 14px 40px #00000066}
+.vcard .vh{display:flex;align-items:center;gap:12px;padding:6px;}
+.vcard .av{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:var(--ink)}
+.vcard .av svg{width:34px;height:34px}
+.vcard .who{flex:1;font:700 15px var(--mono);color:var(--ink);padding:10px 12px;border-radius:6px;border:2px solid var(--ink)}
+.vcard .vb{margin:0 6px 6px;border-radius:6px;border:2px solid var(--ink);padding:16px 18px;text-align:center;font-size:15px;line-height:1.5}
+.vcard .vb b{display:block;font:900 22px var(--head);text-transform:uppercase;margin-bottom:4px}
+.v-good .who{background:var(--green);color:#fff}
+.v-good .vb{background:var(--accent);color:#fff}
+.v-bad .who{background:var(--pink)}
+.v-bad .vb{background:var(--red);color:#fff}
+.vnote{text-align:center;font-size:13px;color:#7b7566;margin-top:16px}
+
+/* problem */
+.problem{padding:110px 0 40px}
+.problem .wrap{max-width:640px}
+.problem h2{font-size:clamp(30px,4vw,42px);color:var(--cream)}
+.problem h2 span{color:var(--accent-lt)}
+.problem p{font-size:18px;color:#ddd6c4;margin-top:16px}
+.problem b{color:#fff}
+
+/* journey */
+.journey{position:relative;max-width:1120px;margin:0 auto;padding:0 24px}
+.track{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.j-start{position:relative;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
+.j-start h2{font-size:clamp(30px,4vw,44px);color:var(--cream)}
+.j-start p{color:var(--muted);margin-top:10px}
+.flag{position:absolute;z-index:3;transform:translate(-50%,-50%);font:700 13px var(--cond);letter-spacing:.14em;color:#fff;padding:7px 14px 7px 12px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.flag.start{background:var(--green);clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.flag.ready{background:var(--blue);color:var(--ink);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);padding:10px 18px 18px}
+.badge{position:absolute;z-index:3;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--cream);border:4px solid var(--ink);box-shadow:0 0 0 3px var(--cream);display:grid;place-items:center;font:800 21px var(--head);color:var(--ink)}
+.station{position:relative;z-index:2;margin-top:230px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;min-height:380px}
+.station:first-of-type{margin-top:60px}
+.station.l{padding-left:260px}
+.station.r{padding-right:260px}
+.station.r .s-text{order:2}
+.s-text h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:16px}
+.s-text p{font-size:17px;color:#ddd6c4}
+.s-text b{color:#fff}
+.c-pink{color:var(--pink)}.c-amber{color:var(--accent-lt)}.c-green{color:#3fd88a}.c-red{color:#ff6b7d}.c-blue{color:var(--blue)}
+.j-end{position:relative;height:260px}
+.track text{font:700 15px var(--cond);letter-spacing:.08em;text-transform:uppercase;fill:var(--ink)}
+.track .tl-cross{font-size:17px}
+.octo{position:absolute;left:0;top:0;z-index:4;width:112px;height:112px;pointer-events:none;will-change:transform}
+.octo .bob{width:100%;height:100%;animation:ride 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 8px #00000080)}
+.octo .kraken{width:100%}
+@keyframes ride{50%{transform:translateY(-9px)}}
+
+/* station visuals */
+.screen{position:relative;border-radius:14px;border:3px solid var(--cream);background:var(--panel);box-shadow:0 18px 40px #0000007a;overflow:hidden}
+.dial{position:absolute;z-index:2;right:-18px;top:-26px;width:74px;height:74px;border-radius:50%;background:var(--ink);border:3px solid var(--cream);display:grid;place-items:center;font:700 10px var(--cond);letter-spacing:.1em;color:var(--cream);text-align:center;line-height:1.1}
+.dial i{display:block;width:10px;height:22px;margin:0 auto 4px;border-radius:5px;background:var(--cream)}
+.vis{position:relative}
+.mail{background:var(--accent);color:#fff;border:4px solid var(--cream);border-radius:14px;padding:22px;box-shadow:8px 8px 0 var(--accent-dk),16px 16px 0 #8f2a3a,0 24px 40px #00000080;transform:rotate(-2deg)}
+.mail .mh{display:flex;justify-content:space-between;font:700 12px var(--cond);letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid #ffffff66;padding-bottom:8px;margin-bottom:14px}
+.mail b{display:block;font:900 22px/1.1 var(--head);text-transform:uppercase;margin-bottom:8px}
+.mail p{font-size:15px;margin-bottom:16px}
+.mail .fake{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--cream);border-radius:999px;padding:9px 16px;font:600 13px var(--mono)}
+
+.explore{padding:20px}
+.explore .url{font:16px/1.8 var(--mono);color:#e9e2cf;background:#0f0e0d;border:2px solid var(--line);border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.explore .url span{border-radius:4px;transition:background .2s,color .2s;padding:1px 0}
+.explore .url span.on{background:var(--accent-lt);color:var(--ink);padding:1px 3px}
+.explore .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font:600 13px var(--body);border:2px solid var(--cream);color:var(--cream);background:transparent;border-radius:999px;padding:6px 13px;cursor:pointer;transition:background .15s,color .15s}
+.chip[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
+.explore .hint{font-size:13px;color:var(--muted);margin-top:14px}
+.explore .meter{display:flex;align-items:center;gap:12px;margin-top:12px;font:700 13px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--cream)}
+.explore .bar{flex:1;height:12px;border-radius:999px;background:#0f0e0d;border:2px solid var(--line);overflow:hidden}
+.explore .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--orange),var(--red));transition:width .35s}
+
+.scanner{padding:20px}
+.scanner form{display:flex;gap:8px}
+.scanner input{flex:1;min-width:0;height:46px;border-radius:999px;border:2px solid var(--cream);background:#0f0e0d;color:#fff;padding:0 16px;font:14px var(--mono);outline:none}
+.scanner input:focus{border-color:var(--accent-lt)}
+.scanner .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center;font-size:13px;color:var(--muted)}
+.scanner .ex button{border:1px solid #4a463f;background:transparent;color:#ddd6c4;border-radius:999px;padding:3px 10px;font:12px var(--mono);cursor:pointer}
+.scanner .ex button:hover{border-color:var(--cream)}
+.res{margin-top:16px;border-radius:12px;background:#0f0e0d;border:2px solid var(--line);padding:16px;min-height:150px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start}
+.res .kraken{width:84px}
+.res .idle{color:var(--muted);font-size:14px;margin:0}
+.res .rv{display:flex;align-items:center;gap:12px}
+.res .score{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 20px var(--head);color:var(--ink);border:3px solid var(--cream)}
+.res b{display:block;font:900 20px var(--head);text-transform:uppercase;color:#fff}
+.res small{color:var(--muted);font-size:13px}
+.res ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:#d4cdbb}
+.res .note{margin-top:8px;font-size:12px;color:#857f70}
+.res .url{font:12px var(--mono);color:#857f70;overflow-wrap:anywhere;margin-bottom:8px}
+
+.blocked{background:radial-gradient(ellipse at 50% 0%,#6a1420 0%,#2b070c 75%);text-align:center;padding:26px 20px 24px;color:#ffd7dc}
+.blocked .kraken{width:110px;margin:0 auto}
+.blocked b{display:block;font:900 26px var(--head);text-transform:uppercase;color:#fff;margin-top:4px}
+.blocked .pill{display:inline-block;margin-top:10px;font:700 13px var(--cond);letter-spacing:.08em;text-transform:uppercase;background:#ff6b7d22;border:2px solid #ff6b7d;color:#ffc3cb;border-radius:999px;padding:4px 12px}
+.blocked .acts{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.blocked .acts span{font:600 13px var(--body);border-radius:8px;padding:8px 14px;border:2px solid #ffffff44}
+.blocked .acts span:first-child{background:#fff;color:#2b070c;border-color:#fff}
+.blocked .nobtn{margin-top:14px;font:700 12px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#ff8f9d}
+.blocked .nobtn s{color:#ffffff66}
+
+.privacy{padding:20px;display:flex;flex-direction:column;gap:12px}
+.pv{border-radius:10px;background:#0f0e0d;border:2px solid var(--line);padding:12px 14px;font-size:14px;color:#d4cdbb}
+.pv .k{font:700 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.pv code{font:13.5px var(--mono);color:#fff;overflow-wrap:anywhere}
+.pv s{color:#ff8f9d;text-decoration-thickness:2px}
+.pv .rowc{display:flex;justify-content:space-between;gap:10px;font:12.5px var(--mono);padding:3px 0}
+.pv .rowc span:last-child{color:var(--muted);font-family:var(--body)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toggle{width:52px;height:28px;border-radius:999px;border:2px solid var(--cream);background:#0f0e0d;position:relative;cursor:pointer;flex:none;padding:0}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#6b665b;transition:left .2s,background .2s}
+.toggle[aria-checked="true"]::after{left:27px;background:var(--accent-lt)}
+
+/* ready + plans */
+.ready{padding:40px 0 60px;text-align:center}
+.ready h2{font-size:clamp(32px,4.4vw,46px);color:var(--cream)}
+.ready p{color:#ddd6c4;max-width:460px;margin:16px auto 26px}
+.picker{display:inline-flex;align-items:center;gap:12px;border:2px solid #3a3733;border-radius:12px;padding:10px 16px;font-size:15px;color:#ddd6c4}
+.picker button{background:none;border:0;color:inherit;cursor:pointer;padding:2px 4px;font-weight:600}
+.picker button[aria-pressed="true"]{color:var(--accent-lt)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin:56px auto 0;align-items:start;text-align:left}
+.plan{background:var(--panel);border:3px solid #2e2c29;padding:30px 30px 34px;transition:background .25s,color .25s,transform .25s}
+.plan:first-child{border-radius:14px 0 0 14px;border-right:0}
+.plan:last-child{border-radius:0 14px 14px 0;border-left:0}
+.plan .ph{text-align:center}
+.plan .pi{width:64px;height:64px;margin:0 auto 14px}
+.plan h3{font-size:20px;color:var(--cream)}
+.plan .price{font:900 46px/1.1 var(--head);color:var(--cream);margin:8px 0 18px}
+.plan .price small{font:600 14px var(--body);color:var(--muted)}
+.plan ul{list-style:none;padding:0;margin:24px 0 0;font-size:15px;display:flex;flex-direction:column;gap:8px}
+.plan li::before{content:"+ ";font-weight:700}
+.plan .foot{border-top:2px solid #3a3733;margin-top:20px;padding-top:16px;font-size:14px;color:var(--muted)}
+.plan.hot{background:var(--cream);color:var(--ink);border-color:var(--cream);transform:scale(1.04);border-radius:14px!important;box-shadow:0 24px 50px #00000080;position:relative;z-index:1}
+.plan.hot .ph{background:var(--green);margin:-30px -30px 0;padding:30px 30px 26px;border-radius:10px 10px 0 0}
+.plan.hot h3,.plan.hot .price{color:#fff}
+.plan.hot .price small{color:#e3fbe9}
+.plan.hot .btn-line{border-color:var(--ink);background:#fff;color:var(--accent);box-shadow:0 4px 0 var(--accent-dk)}
+.plan.hot .foot{border-color:#d9d0b4;color:#5d574a}
+
+/* faq */
+.faq-sec{padding:110px 0 80px}
+.faq-sec h2{text-align:center;font-size:clamp(28px,3.6vw,38px);color:var(--cream);margin-bottom:34px}
+.faq{max-width:720px;margin:0 auto;background:var(--panel);border-radius:12px;padding:6px 22px;border:1px solid #2e2c29}
+.faq details{border-bottom:1px solid #4b3f6b}
+.faq details:last-child{border-bottom:0}
+.faq summary{list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:17px 0;cursor:pointer;font-size:16px;font-weight:500;color:#f2ecdc}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:600 20px var(--body);color:var(--cream);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg);color:var(--accent-lt)}
+.faq .a{padding:0 0 18px;color:#cfc8b6;font-size:15.5px}
+.faq .a p{margin:0 0 8px}
+.faq code{font:13.5px var(--mono);background:#0f0e0d;border-radius:5px;padding:1px 6px;color:#fff}
+.faq a{color:var(--accent-lt);text-decoration:underline}
+
+footer{padding:0 0 40px}
+footer .box{border:1px solid #2e2c29;background:#161514;border-radius:12px;padding:26px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer nav{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:#cfc8b6}
+footer nav a:hover{color:#fff}
+footer .fine{text-align:center;font-size:12.5px;color:#7b7566;margin-top:18px}
+
+/* responsive */
+@media(max-width:900px){
+  .hero{padding:56px 0 40px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:56px}
+  .station,.station.l,.station.r{grid-template-columns:minmax(0,1fr);padding:0 0 0 76px;gap:26px;margin-top:150px;min-height:0}
+  .station.r .s-text{order:0}
+  .j-start{height:240px}
+  .octo{width:68px;height:68px}
+  .badge{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:16px}
+  .track text{font-size:12px}
+  .dial{right:-8px}
+}
+@media(max-width:640px){
+  .wrap,.journey{padding:0 16px}
+  .verdicts,.plans{grid-template-columns:minmax(0,1fr)}
+  .plan,.plan:first-child,.plan:last-child{border:3px solid #2e2c29;border-radius:14px;margin-bottom:16px}
+  .plan.hot{transform:none}
+  .station,.station.l,.station.r{padding-left:64px}
+  .scanner form{flex-direction:column}
+  .res{grid-template-columns:minmax(0,1fr)}
+  .res .kraken{width:70px}
+  .hero .ctas .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+
+/* mascot (same as the dashboard and extension) */
+  .kraken{width:min(380px,80vw);height:auto;overflow:visible;--eye:#9dff5c;--glow:#37ff7a;--dot:#7cffa0}
+  .kraken[data-mood="scan"]{--eye:#5cf0ff;--glow:#2ad0ff;--dot:#7ee8ff}
+  .kraken[data-mood="threat"]{--eye:#ff5c5c;--glow:#ff2a2a;--dot:#ff8a8a}
+  .kraken[data-mood="safe"]{--eye:#b6ff6a;--glow:#37ff7a;--dot:#7cffa0}
+
+  .kraken .float{animation:bob 4s ease-in-out infinite;transform-origin:200px 200px}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+
+  .kraken .body{fill:none;stroke:#0c3b25;stroke-width:17;stroke-linecap:round}
+  .kraken .shine{fill:none;stroke:#1d8a50;stroke-width:5;stroke-linecap:round;opacity:.55;transform:translate(-2px,-2px)}
+  .kraken .dots{fill:none;stroke:var(--dot);stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 15;filter:url(#kr-glow);animation:dots 2.4s ease-in-out infinite}
+  @keyframes dots{50%{opacity:.35}}
+
+  .kraken .t{transform-origin:200px 200px;animation:sway 3.2s ease-in-out infinite}
+  .kraken .t1{animation-delay:-.4s}.kraken .t2{animation-delay:-1.2s}
+  .kraken .t3{animation-delay:-2s;animation-duration:2.6s}.kraken .t4{animation-delay:-.9s;animation-duration:3.8s}
+  @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+  .kraken[data-mood="threat"] .t{animation-duration:.7s}
+  .kraken[data-mood="scan"] .t{animation-duration:1.8s}
+
+  .kraken .eyeglow{fill:var(--glow);filter:url(#kr-blur);opacity:.8;animation:pulse 2s ease-in-out infinite}
+  .kraken .eyeball{fill:var(--eye)}
+  .kraken .pupil{fill:#060d07}
+  .kraken .eye{transform-origin:200px 140px;animation:blink 5s infinite}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+  @keyframes pulse{50%{opacity:.4}}
+  .kraken .pupils{transition:transform .12s ease-out}
+  .kraken .spot{fill:var(--dot);filter:url(#kr-glow);animation:dots 3s ease-in-out infinite}
+  .kraken[data-mood="threat"] .head{animation:shake .12s linear infinite}
+  @keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+  .kraken[data-mood="scan"] .scanline{opacity:1}
+  .scanline{opacity:0;fill:none;stroke:var(--glow);stroke-width:2;filter:url(#kr-glow);animation:scan 1.4s linear infinite}
+  @keyframes scan{from{transform:translateY(40px)}to{transform:translateY(200px)}}
+
+  @media (prefers-reduced-motion:reduce){.kraken *{animation:none!important}}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="kr-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="kr-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#f6efd9"/><path d="M9 15.5C9 9.5 12 6.5 16 6.5s7 3 7 9c0 3-2.5 4.5-7 4.5S9 18.5 9 15.5z" fill="#141310"/><ellipse cx="13.2" cy="14.4" rx="1.7" ry="1.3" fill="#3fd88a"/><ellipse cx="18.8" cy="14.4" rx="1.7" ry="1.3" fill="#3fd88a"/><path d="M11 19.5c-1.5 2-3 3.5-4 5.5M13.5 20.5c-.6 2.2-1 3.8-.8 5.8M18.5 20.5c.6 2.2 1 3.8.8 5.8M21 19.5c1.5 2 3 3.5 4 5.5" stroke="#141310" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-logo-red" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#e5384f"/><path d="M9 15.5C9 9.5 12 6.5 16 6.5s7 3 7 9c0 3-2.5 4.5-7 4.5S9 18.5 9 15.5z" fill="#141310"/><ellipse cx="13.2" cy="14.4" rx="1.7" ry="1.3" fill="#ff9aa6"/><ellipse cx="18.8" cy="14.4" rx="1.7" ry="1.3" fill="#ff9aa6"/><path d="M11 19.5c-1.5 2-3 3.5-4 5.5M13.5 20.5c-.6 2.2-1 3.8-.8 5.8M18.5 20.5c.6 2.2 1 3.8.8 5.8M21 19.5c1.5 2 3 3.5 4 5.5" stroke="#141310" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+<template id="kraken-tpl"><svg class="kraken" data-mood="{{MOOD}}" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="kr-hg" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#1f7a48"/><stop offset=".6" stop-color="#0d3b25"/><stop offset="1" stop-color="#09130b"/>
+    </radialGradient>
+    <clipPath id="kr-hclip"><path d="M110 150C110 60 150 25 200 25S290 60 290 150C290 190 260 215 200 215S110 190 110 150Z"/></clipPath>
+
+    <path id="kr-p1" d="M178 195C120 225 80 250 62 298C48 338 82 362 100 342"/>
+    <path id="kr-p2" d="M186 205C152 258 132 298 122 348C116 380 152 386 152 364"/>
+    <path id="kr-p3" d="M196 210C186 268 192 318 178 362C172 384 198 392 198 374"/>
+    <path id="kr-p4" d="M165 185C102 186 42 200 26 250C16 285 46 292 52 270"/>
+    <g id="kr-tent">
+      <g class="t t4"><use href="#kr-p4" class="body"/><use href="#kr-p4" class="shine"/><use href="#kr-p4" class="dots"/></g>
+      <g class="t t1"><use href="#kr-p1" class="body"/><use href="#kr-p1" class="shine"/><use href="#kr-p1" class="dots"/></g>
+      <g class="t t2"><use href="#kr-p2" class="body"/><use href="#kr-p2" class="shine"/><use href="#kr-p2" class="dots"/></g>
+      <g class="t t3"><use href="#kr-p3" class="body"/><use href="#kr-p3" class="shine"/><use href="#kr-p3" class="dots"/></g>
+    </g>
+  </defs>
+
+  <g class="float">
+    <use href="#kr-tent"/>
+    <use href="#kr-tent" transform="translate(400 0) scale(-1 1)" style="animation-direction:reverse"/>
+    <g class="head">
+      <path d="M110 150C110 60 150 25 200 25S290 60 290 150C290 190 260 215 200 215S110 190 110 150Z" fill="url(#kr-hg)" stroke="#2fb868" stroke-opacity=".5" stroke-width="2"/>
+      <g clip-path="url(#kr-hclip)">
+        <path d="M200 25V105" stroke="#27a35f" stroke-width="3" opacity=".6"/>
+        <path d="M150 40C165 70 175 95 180 115M250 40C235 70 225 95 220 115" stroke="#27a35f" stroke-width="2.5" fill="none" opacity=".4"/>
+        <circle class="spot" cx="140" cy="95" r="3.5"/><circle class="spot" cx="160" cy="70" r="3" style="animation-delay:-1s"/>
+        <circle class="spot" cx="260" cy="95" r="3.5" style="animation-delay:-.5s"/><circle class="spot" cx="240" cy="70" r="3" style="animation-delay:-1.8s"/>
+        <circle class="spot" cx="200" cy="55" r="3.5" style="animation-delay:-2.2s"/>
+        <circle class="spot" cx="128" cy="150" r="3" style="animation-delay:-1.3s"/><circle class="spot" cx="272" cy="150" r="3" style="animation-delay:-.2s"/>
+        <path class="scanline" d="M105 0H295"/>
+      </g>
+      <path d="M135 122L185 138M265 122L215 138" stroke="#060d07" stroke-width="9" stroke-linecap="round"/>
+      <g class="eye">
+        <ellipse class="eyeglow" cx="162" cy="148" rx="26" ry="18"/><ellipse class="eyeglow" cx="238" cy="148" rx="26" ry="18"/>
+        <ellipse class="eyeball" cx="162" cy="148" rx="19" ry="13"/><ellipse class="eyeball" cx="238" cy="148" rx="19" ry="13"/>
+        <g class="pupils">
+          <rect class="pupil" x="159" y="138" width="6" height="20" rx="3"/><rect class="pupil" x="235" y="138" width="6" height="20" rx="3"/>
+        </g>
+      </g>
+      <path d="M180 190Q200 200 220 190" stroke="#060d07" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg></template>
+
+<div class="announce">SafeNet AI is now live on the Chrome Web Store. <a href="https://chromewebstore.google.com/detail/safenet-ai/kodghjgnobipapboikocnjfnmmnaombl" target="_blank" rel="noopener">Add it free</a></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="SafeNet AI home"><svg class="mark"><use href="#i-logo"/></svg>SafeNet<small>.ai</small></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#faq">FAQ</a>
+      <a href="/login" id="navAuth">Sign in</a>
+    </nav>
+    <a class="btn btn-amber btn-sm" href="https://chromewebstore.google.com/detail/safenet-ai/kodghjgnobipapboikocnjfnmmnaombl" target="_blank" rel="noopener">Add to Chrome</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Stop phishing <span>before it loads</span></h1>
+      <p>SafeNet AI checks every website you open with machine learning, and blocks high-risk pages before you type a thing.</p>
+      <div class="ctas">
+        <a class="btn btn-amber" href="https://chromewebstore.google.com/detail/safenet-ai/kodghjgnobipapboikocnjfnmmnaombl" target="_blank" rel="noopener">Add to Chrome, it's free</a>
+        <a class="link" href="#try">Try the scanner</a>
+      </div>
+    </div>
+    <div class="deck" aria-hidden="true">
+      <div class="card c3"></div>
+      <div class="card c2"></div>
+      <div class="card c1"><span class="tag">Checking...</span><div data-kraken="scan"></div><div class="sticker">Is it <em>real?</em></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <div class="items"><span>Login words</span><span>.xyz &amp; .top</span><span>IP addresses</span><span>Short links</span><span>No HTTPS</span><span>@ tricks</span><span>Odd ports</span><span>Random names</span></div>
+    <small>A few of the warning signs SafeNet AI looks for in every address</small>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="verdicts">
+      <div class="vcard v-good">
+        <div class="vh"><div class="av"><svg><use href="#i-logo"/></svg></div><div class="who">amazon.in</div></div>
+        <div class="vb"><b>Legitimate · 10</b>Low risk. One of the world's most visited sites, uses HTTPS, no phishing signs. Opens normally.</div>
+      </div>
+      <div class="vcard v-bad">
+        <div class="vh"><div class="av"><svg><use href="#i-logo-red"/></svg></div><div class="who">paypal-login-verify.xyz</div></div>
+        <div class="vb"><b>Phishing · 100</b>Critical risk. Phishing words, a risky .xyz ending and no HTTPS. Blocked before it loads.</div>
+      </div>
+    </div>
+    <p class="vnote">Real results from the live SafeNet AI model</p>
+  </div>
+</section>
+
+<section class="problem">
+  <div class="wrap">
+    <h2>We get it,<br><span>phishing links look real</span></h2>
+    <p>A text from "your bank". An email saying your account is on hold. A login page with the right logo, the right colours and a padlock in the corner.</p>
+    <p>It's not your fault if it fools you. <b>Phishing pages copy real brands so well that the page itself tells you almost nothing.</b></p>
+    <p>The address is where they slip: a word too many, a strange ending, a number where a name should be. Those are hard to spot in the second before you click, and easy for a model that reads every one.</p>
+    <p>That's why we built SafeNet AI. It reads the address of every page you open, scores it, and stops the risky ones before they load.</p>
+  </div>
+</section>
+
+<section class="journey" id="how">
+  <svg class="track" id="track" aria-hidden="true"></svg>
+  <div class="octo" id="octo" aria-hidden="true"><div class="bob"><div data-kraken="safe"></div></div></div>
+
+  <div class="j-start">
+    <h2>How it works</h2>
+    <p>Follow the octopus. Every page you open takes this road.</p>
+  </div>
+
+  <article class="station l" data-mood="safe" data-labels="Fake login|Lookalike link|Urgent email" data-cross="The address">
+    <div class="s-text">
+      <h3 class="c-pink">It starts with a link</h3>
+      <p>An email, a text, a chat message, an ad. You click, and a new page starts to load.</p>
+      <p>This is the moment that matters. <b>SafeNet AI steps in before the page appears</b>, while there's still nothing to type into.</p>
+    </div>
+    <div class="vis">
+      <div class="mail">
+        <div class="mh"><span>Account Team</span><span>9:41</span></div>
+        <b>Your account is on hold</b>
+        <p>We noticed unusual activity. Verify your details within 24 hours to avoid suspension.</p>
+        <span class="fake"><svg class="ic" style="width:15px;height:15px"><use href="#i-link"/></svg>paypal-login-verify.xyz</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="station r" data-mood="scan" data-labels="Scanning screen|9 features|Random Forest|Top 100k sites" data-cross="The verdict">
+    <div class="s-text">
+      <h3 class="c-amber">Checked before it loads</h3>
+      <p>The first time you visit a website, a grey octopus "Scanning" screen holds the page for a moment.</p>
+      <p>A Random Forest model trained on about 235,000 labelled addresses reads the name, then safety rules add points for the signs it can't see. <b>Tap a warning sign</b> to see where it hides.</p>
+    </div>
+    <div class="vis">
+      <div class="screen explore" id="explore">
+        <div class="dial"><div><i></i>Try<br>it</div></div>
+        <div class="url" id="exUrl"><span data-k="http">http</span>://secure-<span data-k="words">login</span>-<span data-k="words">verify</span>-account<span data-k="tld">.top</span><span data-k="port">:8080</span>/signin</div>
+        <div class="chips">
+          <button class="chip" type="button" aria-pressed="false" data-k="words">Phishing words</button>
+          <button class="chip" type="button" aria-pressed="false" data-k="tld">Risky ending</button>
+          <button class="chip" type="button" aria-pressed="false" data-k="http">No HTTPS</button>
+          <button class="chip" type="button" aria-pressed="false" data-k="port">Odd port</button>
+        </div>
+        <div class="meter"><span>Warning signs</span><div class="bar"><i id="exBar"></i></div><span id="exCount">0 of 4</span></div>
+        <p class="hint">The live model scores this address Phishing, Critical, 100 out of 100.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="station l" id="try" data-mood="safe" data-labels="Risk score|Low|Medium|High|Critical" data-cross="The block">
+    <div class="s-text">
+      <h3 class="c-green">A score from 0 to 100</h3>
+      <p>Every page gets a verdict (Legitimate, Suspicious or Phishing), a risk score, and the warning signs behind it.</p>
+      <p>Try it here with any address. <b>It's the same model the extension uses</b>, and nothing you type is saved.</p>
+    </div>
+    <div class="vis">
+      <div class="screen scanner">
+        <div class="dial"><div><i></i>Live</div></div>
+        <form id="tryForm" autocomplete="off">
+          <label class="sr" for="tryInput">Website address</label>
+          <input id="tryInput" type="text" inputmode="url" placeholder="Paste any link" maxlength="2048" required>
+          <button class="btn btn-green" type="submit" id="tryBtn">Scan</button>
+        </form>
+        <div class="ex"><span>Try:</span>
+          <button type="button" data-ex="https://www.amazon.in/">amazon.in</button>
+          <button type="button" data-ex="http://paypal-login-verify.xyz/account">paypal-login-verify.xyz</button>
+          <button type="button" data-ex="http://203.0.113.5/bank/login">IP login page</button>
+        </div>
+        <div class="res" id="result" aria-live="polite">
+          <div data-kraken="safe" id="tryKraken"></div>
+          <div id="resultBody"><p class="idle">Your verdict, score and warning signs appear here.</p></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="station r" data-mood="threat" data-labels="Block page|No bypass|Red octopus" data-cross="Your data">
+    <div class="s-text">
+      <h3 class="c-red">Risky pages stop here</h3>
+      <p>When a page scores High or Critical, SafeNet AI replaces it with a warning before it loads. The octopus in your toolbar turns red.</p>
+      <p><b>There's no "continue anyway" button.</b> Close the tab or open a new one. Going Back or revisiting stays blocked.</p>
+    </div>
+    <div class="vis">
+      <div class="screen blocked">
+        <div data-kraken="threat"></div>
+        <b>Dangerous page blocked</b>
+        <span class="pill">Phishing · Critical · 100/100</span>
+        <div class="acts"><span>Close this tab</span><span>Open a new tab</span></div>
+        <div class="nobtn"><s>Continue anyway</s> not an option</div>
+      </div>
+    </div>
+  </article>
+
+  <article class="station l" id="privacy" data-mood="safe" data-labels="Address only|24 hour cache|Local stays local">
+    <div class="s-text">
+      <h3 class="c-blue">Private by design</h3>
+      <p>SafeNet AI only reads the address. Never page content, passwords or anything you type.</p>
+      <p>Results are remembered on your computer for 24 hours, pages on your home network are never sent, and <b>you can switch automatic checks off any time</b>. <a href="/privacy" style="color:var(--blue);text-decoration:underline">Read the privacy policy</a>.</p>
+    </div>
+    <div class="vis">
+      <div class="screen privacy">
+        <div class="pv"><div class="k">What gets sent</div><code>https://shop.example.com/checkout<s>?token=8f3a91c2</s></code></div>
+        <div class="pv"><div class="k">Remembered on your computer</div><div class="rowc"><span>github.com/</span><span>2 min ago</span></div><div class="rowc"><span>www.amazon.in/</span><span>1 h ago</span></div></div>
+        <div class="pv switchrow"><span>Check pages automatically and block high-risk ones</span><button class="toggle" role="switch" aria-checked="true" aria-label="Demo switch: automatic checks"></button></div>
+      </div>
+    </div>
+  </article>
+
+  <div class="j-end"></div>
+</section>
+
+<section class="ready">
+  <div class="wrap">
+    <h2>Ready to browse safer?</h2>
+    <p>Both ways in are free. Start with the extension, add an account when you want a history.</p>
+    <div class="picker" role="group" aria-label="Show plan">
+      <button type="button" aria-pressed="true" data-plan="0">Extension</button>
+      <button class="toggle" type="button" role="switch" aria-checked="false" aria-label="Switch plan" id="planSwitch"></button>
+      <button type="button" aria-pressed="false" data-plan="1">Account</button>
+    </div>
+    <div class="plans" id="plans">
+      <div class="plan hot">
+        <div class="ph">
+          <svg class="pi" viewBox="0 0 32 32"><use href="#i-logo"/></svg>
+          <h3>Chrome extension</h3>
+          <div class="price">₹0 <small>no account needed</small></div>
+          <a class="btn btn-line" href="https://chromewebstore.google.com/detail/safenet-ai/kodghjgnobipapboikocnjfnmmnaombl" target="_blank" rel="noopener">Add to Chrome</a>
+        </div>
+        <ul>
+          <li>Checks every site you open</li>
+          <li>Scanning screen on new websites</li>
+          <li>Blocks high-risk pages, no bypass</li>
+          <li>Toolbar octopus turns red on danger</li>
+          <li>24-hour cache on your computer</li>
+          <li>Automatic checks on or off</li>
+        </ul>
+        <div class="foot">Protection that runs on its own, from the first page you open.</div>
+      </div>
+      <div class="plan">
+        <div class="ph">
+          <svg class="pi ic" viewBox="0 0 24 24" style="color:var(--accent-lt)"><use href="#i-chart"/></svg>
+          <h3>Dashboard account</h3>
+          <div class="price">₹0 <small>email and password</small></div>
+          <a class="btn btn-line" href="/signup" id="planAuth">Create a free account</a>
+        </div>
+        <ul>
+          <li>Scan any link by hand</li>
+          <li>History of every scan</li>
+          <li>Threat trends and charts</li>
+          <li>CSV export and printable reports</li>
+          <li>Your own allow and block lists</li>
+          <li>Webhook alerts for risky scans</li>
+        </ul>
+        <div class="foot">Paste your account token into the extension to save its checks here too.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq-sec" id="faq">
+  <div class="wrap">
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details><summary>Does it read my pages or passwords?</summary><div class="a"><p>No. SafeNet AI only looks at the address of the page. It never reads page content, what you type, passwords or form fields.</p></div></details>
+      <details><summary>What exactly is sent to the server?</summary><div class="a"><p>For automatic checks, only the scheme, host and path, for example <code>https://example.com/login</code>. The query string, the part after <code>#</code> and any username or password in the link are removed first.</p><p>Automatic checks are anonymous and are not saved to any history. Addresses on your own computer or home network are never sent.</p></div></details>
+      <details><summary>Is it free?</summary><div class="a"><p>Yes. The extension and the dashboard account are both free.</p></div></details>
+      <details><summary>Do I need an account?</summary><div class="a"><p>No. The extension works on its own. An account is only for keeping a history: create one, generate an account token under Integrations, and paste it into the extension's settings.</p></div></details>
+      <details><summary>What if a safe site gets blocked?</summary><div class="a"><p>The warning page has no "continue anyway" button, on purpose. If you are sure a site is safe, turn off automatic checks in the extension's settings, open the page, then turn them back on. You can also <a href="https://github.com/akshara0608/SafeNet-AI/issues" target="_blank" rel="noopener">report it on GitHub</a>.</p></div></details>
+      <details><summary>How accurate is it?</summary><div class="a"><p>The score comes from a Random Forest model trained on about 235,000 labelled addresses, plus safety rules and a list of the world's most popular sites. It is a risk estimate, not a guarantee. When in doubt, don't enter passwords or payment details.</p></div></details>
+      <details><summary>Which browsers does it work on?</summary><div class="a"><p>Google Chrome, and Chromium browsers that install extensions from the Chrome Web Store, such as Brave and Microsoft Edge.</p></div></details>
+      <details><summary>How do I turn it off?</summary><div class="a"><p>Click the octopus in your toolbar, open Settings and untick "Check pages automatically and block high-risk ones". To remove it completely, go to <code>chrome://extensions</code>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="box">
+      <a class="logo" href="#top"><svg class="mark"><use href="#i-logo"/></svg>SafeNet<small>.ai</small></a>
+      <nav aria-label="Footer">
+        <a href="/privacy">Privacy policy</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/akshara0608/SafeNet-AI" target="_blank" rel="noopener">GitHub</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+    <div class="fine">© 2026 SafeNet AI. A risk estimate, not a guarantee. Chrome is a trademark of Google LLC.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+
+  // Mascots: one template, unique ids per copy
+  const tpl = document.getElementById("kraken-tpl").innerHTML;
+  let n = 0;
+  document.querySelectorAll("[data-kraken]").forEach((el) => {
+    n += 1;
+    el.innerHTML = tpl.replace(/kr-(hg|hclip|p\d|tent)/g, `k${n}-$1`).replace("{{MOOD}}", el.dataset.kraken);
+  });
+
+  // ---------------------------------------------------------------- track
+  const J = document.getElementById("how");
+  const svg = document.getElementById("track");
+  const octo = document.getElementById("octo");
+  const octoK = octo.querySelector(".kraken");
+  const stations = [...J.querySelectorAll(".station")];
+  let samples = [], stationRanges = [], built = false, cur = null;
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function curve(d, px, py, x, y) {
+    if (Math.abs(px - x) < 1) return d + ` L${x} ${y}`;
+    const k = (y - py) / 2;
+    return d + ` C${px} ${py + k} ${x} ${y - k} ${x} ${y}`;
+  }
+
+  function build() {
+    const W = J.clientWidth, H = J.offsetHeight;
+    const mobile = W < 900;
+    const pad = parseFloat(getComputedStyle(J).paddingLeft) || 24;
+    const lane = (i) => mobile ? pad + 30 : (i % 2 === 0 ? pad + 120 : W - pad - 120);
+    const TW = mobile ? 46 : 64;
+
+    J.querySelectorAll(".badge,.flag").forEach((b) => b.remove());
+    svg.innerHTML = "";
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    const start = J.querySelector(".j-start"), end = J.querySelector(".j-end");
+    let px = mobile ? lane(0) : W / 2, py = start.offsetTop + start.offsetHeight - 26;
+    const sx = px, sy = py;
+    let d = `M${px} ${py}`;
+    const marks = [], crosses = [];
+    stationRanges = [];
+    stations.forEach((st, i) => {
+      const x = lane(i), top = st.offsetTop - (mobile ? 30 : 10), bot = st.offsetTop + st.offsetHeight + (mobile ? 10 : 20);
+      if (i > 0) crosses.push({ from: [px, py], to: [x, top], label: stations[i - 1].dataset.cross });
+      d = curve(d, px, py, x, top);
+      marks.push({ x, y: top, bot, i });
+      d += ` L${x} ${bot}`;
+      stationRanges.push({ top: i === 0 ? 0 : top - 120, mood: st.dataset.mood });
+      px = x; py = bot;
+    });
+    const ex = mobile ? lane(0) : W / 2, ey = end.offsetTop + 150;
+    if (!mobile) crosses.push({ from: [px, py], to: [ex, ey], label: stations[stations.length - 1].dataset.cross });
+    d = curve(d, px, py, ex, ey);
+
+    const g = el("g", {}, svg);
+    el("path", { d, fill: "none", stroke: "#f6efd9", "stroke-width": TW, "stroke-linecap": "butt", "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: "#141310", "stroke-width": TW - 8, "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: "#f6efd9", "stroke-width": TW - 12, "stroke-linejoin": "round" }, g);
+    el("path", { d, fill: "none", stroke: "#141310", "stroke-width": TW - 12, "stroke-dasharray": `2 ${mobile ? 64 : 96}`, "stroke-linejoin": "round", opacity: ".55" }, g);
+    const main = el("path", { d, fill: "none", stroke: "none" }, svg);
+
+    // sample the path once; y only ever increases along it
+    const total = main.getTotalLength();
+    samples = [];
+    for (let L = 0; L <= total; L += 6) { const p = main.getPointAtLength(L); samples.push({ L, x: p.x, y: p.y }); }
+    const lastP = main.getPointAtLength(total); samples.push({ L: total, x: lastP.x, y: lastP.y });
+
+    // labels on short helper paths, flipped so they never read upside down
+    const defs = el("defs", {}, svg);
+    let lid = 0;
+    const lengthAtY = (y) => { let lo = 0, hi = samples.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m].y < y) lo = m + 1; else hi = m; } return samples[lo].L; };
+    const pointAtL = (L) => { const i = Math.max(0, Math.min(samples.length - 1, Math.round(L / 6))); return samples[i]; };
+    function label(text, L, cls) {
+      const half = text.length * (mobile ? 4.6 : 5.8) + 18;
+      const pts = [];
+      for (let t = L - half; t <= L + half; t += 6) pts.push(pointAtL(t));
+      if (pts.length < 2) return;
+      if (pts[pts.length - 1].x < pts[0].x - 4) pts.reverse();
+      const id = `tl${lid++}`;
+      el("path", { id, d: "M" + pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L") }, defs);
+      const t = el("text", { class: cls || "", "dominant-baseline": "central", "text-anchor": "middle" }, svg);
+      const tp = el("textPath", { href: `#${id}`, startOffset: "50%" }, t);
+      tp.textContent = text;
+    }
+    const CW = mobile ? 6.8 : 8.6, GAP = mobile ? 28 : 40;
+    marks.forEach((m) => {
+      const labels = (stations[m.i].dataset.labels || "").split("|").filter(Boolean);
+      const L0 = lengthAtY(m.y + 60), L1 = lengthAtY(m.bot - 30);
+      // pack labels one after another; drop the ones that don't fit
+      const fit = [];
+      let used = 0;
+      for (const t of labels) { const w = t.length * CW + GAP; if (used + w > L1 - L0) break; fit.push([t, w]); used += w; }
+      let L = L0 + (L1 - L0 - used) / 2;
+      fit.forEach(([t, w]) => { label(t, L + w / 2); L += w; });
+    });
+    crosses.forEach((c) => { if (c.label) { const L = (lengthAtY(c.from[1] + 1) + lengthAtY(c.to[1] - 1)) / 2; label(c.label, L, "tl-cross"); } });
+
+    // number badges and flags
+    marks.forEach((m) => {
+      const b = document.createElement("div");
+      b.className = "badge"; b.textContent = String(m.i + 1).padStart(2, "0");
+      b.style.left = m.x + "px"; b.style.top = m.y + "px";
+      J.appendChild(b);
+    });
+    const f1 = document.createElement("div");
+    f1.className = "flag start"; f1.textContent = "START";
+    f1.style.left = (sx + (mobile ? 46 : 0)) + "px"; f1.style.top = (sy - (mobile ? 0 : 4)) + "px";
+    J.appendChild(f1);
+    const f2 = document.createElement("div");
+    f2.className = "flag ready"; f2.textContent = "READY?";
+    f2.style.left = ex + "px"; f2.style.top = (ey + 34) + "px";
+    J.appendChild(f2);
+
+    built = true;
+    cur = null;
+    tick(true);
+  }
+
+  // ---------------------------------------------------------------- octopus
+  const SIZE = () => octo.offsetWidth;
+  let raf = 0, target = 0;
+  function targetL() {
+    const r = J.getBoundingClientRect();
+    const y = innerHeight * 0.5 - r.top;
+    if (y <= samples[0].y) return 0;
+    let lo = 0, hi = samples.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m].y < y) lo = m + 1; else hi = m; }
+    return samples[lo].L;
+  }
+  function place(L) {
+    const i = Math.max(0, Math.min(samples.length - 1, Math.round(L / 6)));
+    const p = samples[i], a = samples[Math.max(0, i - 3)], b = samples[Math.min(samples.length - 1, i + 3)];
+    const ang = Math.atan2(b.x - a.x, b.y - a.y) * -180 / Math.PI;
+    const tilt = Math.max(-18, Math.min(18, ang * 0.35));
+    const s = SIZE();
+    octo.style.transform = `translate(${(p.x - s / 2).toFixed(1)}px,${(p.y - s * 0.62).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+    let mood = "safe";
+    stationRanges.forEach((r) => { if (p.y >= r.top) mood = r.mood; });
+    if (octoK && octoK.dataset.mood !== mood) octoK.dataset.mood = mood;
+  }
+  function tick(jump) {
+    if (!built || !samples.length) return;
+    target = targetL();
+    if (cur === null || jump || reduce) cur = target;
+    else cur += (target - cur) * 0.14;
+    place(cur);
+    if (Math.abs(target - cur) > 0.5 && !reduce && !jump) { if (!raf) raf = requestAnimationFrame(frame); }
+  }
+  // some embedded or background views pause animation frames: fall back to a direct jump
+  let lastFrame = 0, fb = 0;
+  const frame = () => { lastFrame = performance.now(); raf = 0; tick(false); };
+  addEventListener("scroll", () => {
+    const now = performance.now();
+    if (!raf) raf = requestAnimationFrame(frame);
+    clearTimeout(fb);
+    fb = setTimeout(() => { if (lastFrame < now) { cancelAnimationFrame(raf); raf = 0; tick(true); } }, 150);
+  }, { passive: true });
+
+  let rt = 0;
+  const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 80); };
+  addEventListener("resize", rebuild);
+  if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(J);
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+
+  // ---------------------------------------------------------------- URL explorer
+  const chips = [...document.querySelectorAll("#explore .chip")];
+  const parts = [...document.querySelectorAll("#exUrl span")];
+  const bar = document.getElementById("exBar"), count = document.getElementById("exCount");
+  chips.forEach((c) => c.addEventListener("click", () => {
+    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true");
+    const on = chips.filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.k);
+    parts.forEach((p) => p.classList.toggle("on", on.includes(p.dataset.k)));
+    bar.style.width = (on.length / chips.length * 100) + "%";
+    count.textContent = `${on.length} of ${chips.length}`;
+  }));
+
+  // ---------------------------------------------------------------- toggles
+  document.querySelectorAll(".privacy .toggle").forEach((t) => t.addEventListener("click", () => t.setAttribute("aria-checked", t.getAttribute("aria-checked") !== "true")));
+  const plans = [...document.querySelectorAll("#plans .plan")];
+  const pickBtns = [...document.querySelectorAll(".picker [data-plan]")];
+  const planSwitch = document.getElementById("planSwitch");
+  const pick = (i) => {
+    plans.forEach((p, k) => p.classList.toggle("hot", k === i));
+    pickBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    planSwitch.setAttribute("aria-checked", i === 1);
+  };
+  pickBtns.forEach((b) => b.addEventListener("click", () => pick(Number(b.dataset.plan))));
+  planSwitch.addEventListener("click", () => pick(planSwitch.getAttribute("aria-checked") === "true" ? 0 : 1));
+
+  // ---------------------------------------------------------------- signed-in visitors
+  fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" }).then((r) => {
+    if (!r.ok) return;
+    const nav = document.getElementById("navAuth");
+    nav.textContent = "Open dashboard"; nav.href = "/dashboard";
+    const plan = document.getElementById("planAuth");
+    plan.textContent = "Open your dashboard"; plan.href = "/dashboard";
+  }).catch(() => {});
+
+  // ---------------------------------------------------------------- live scanner
+  const form = document.getElementById("tryForm"), input = document.getElementById("tryInput");
+  const btn = document.getElementById("tryBtn"), body = document.getElementById("resultBody");
+  const kraken = () => document.querySelector("#tryKraken .kraken");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COLORS = { Low: "#22b363", Medium: "#f4772e", High: "#e5384f", Critical: "#e5384f" };
+  document.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.ex; form.requestSubmit(); }));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let url = input.value.trim();
+    if (!url) return;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = "https://" + url;
+    btn.disabled = true;
+    kraken().dataset.mood = "scan";
+    body.innerHTML = `<div class="url">${esc(url)}</div><b>Checking...</b><small>This can take a few seconds the first time.</small>`;
+    try {
+      const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json", "X-SafeNet-Request": "1" }, body: JSON.stringify({ url }) });
+      let d = {};
+      try { d = await res.json(); } catch (_) {}
+      if (res.status === 429) throw new Error("Too many checks from your network in the last minute. Wait a moment and try again.");
+      if (!res.ok) throw new Error(d.error || "The server could not check that address.");
+      const cls = d.classification || "Unknown";
+      const lvl = cls === "Legitimate" ? "Low" : (d.risk_level || "Low");
+      const danger = cls !== "Legitimate" && (d.risk_level === "High" || d.risk_level === "Critical");
+      kraken().dataset.mood = danger ? "threat" : "safe";
+      const signs = (Array.isArray(d.indicators) ? d.indicators : []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("");
+      const score = Math.round(Number(d.risk_score) || 0);
+      body.innerHTML = `<div class="url">${esc(d.url || url)}</div>
+        <div class="rv"><div class="score" style="background:${COLORS[lvl] || "#f4772e"}">${score}</div>
+        <div><b>${esc(cls)}</b><small>${esc(lvl)} risk${d.phishing_probability != null ? ` · phishing probability ${esc(d.phishing_probability)}%` : ""}</small></div></div>
+        ${signs ? `<ul>${signs}</ul>` : ""}
+        <div class="note">${danger ? "With the extension on, this page is blocked before it loads." : "A risk estimate, not a guarantee."}</div>`;
+    } catch (err) {
+      kraken().dataset.mood = "safe";
+      body.innerHTML = `<b>Couldn't check that</b><small>${esc(err.message || "Check your connection and try again.")}</small>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
